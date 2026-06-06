@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vue Liste -->
+    <record id="estate_intervention_view_list" model="ir.ui.view">
+        <field name="name">estate.intervention.list</field>
+        <field name="model">estate.intervention</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'done'"
+                  decoration-warning="state == 'ongoing'"
+                  decoration-muted="state == 'planned'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="intervention_type"/>
+                <field name="property_id"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vue Formulaire -->
+    <record id="estate_intervention_view_form" model="ir.ui.view">
+        <field name="name">estate.intervention.form</field>
+        <field name="model">estate.intervention</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object"
+                        string="Démarrer"
+                        invisible="state != 'planned'"
+                        class="btn-primary"/>
+                    <button name="action_done" type="object"
+                        string="Terminer"
+                        invisible="state != 'ongoing'"
+                        class="btn-primary"/>
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="planned,ongoing,done"/>
+                </header>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="intervention_type"/>
+                            <field name="property_id"/>
+                        </group>
+                        <group>
+                            <field name="state"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vue Recherche -->
+    <record id="estate_intervention_view_search" model="ir.ui.view">
+        <field name="name">estate.intervention.search</field>
+        <field name="model">estate.intervention</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="intervention_type"/>
+                <filter name="planned" string="Planifiée"
+                    domain="[('state', '=', 'planned')]"/>
+                <filter name="ongoing" string="En cours"
+                    domain="[('state', '=', 'ongoing')]"/>
+                <filter name="done" string="Terminée"
+                    domain="[('state', '=', 'done')]"/>
+                <group expand="1" string="Grouper par">
+                    <filter name="group_property" string="Propriété"
+                        context="{'group_by': 'property_id'}"/>
+                    <filter name="group_type" string="Type"
+                        context="{'group_by': 'intervention_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="estate_intervention_action" model="ir.actions.act_window">
+        <field name="name">Interventions</field>
+        <field name="res_model">estate.intervention</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

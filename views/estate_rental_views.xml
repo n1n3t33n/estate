@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vue Liste -->
+    <record id="estate_rental_view_list" model="ir.ui.view">
+        <field name="name">estate.rental.list</field>
+        <field name="model">estate.rental</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'ongoing'"
+                  decoration-info="state == 'validated'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="duration"/>
+                <field name="rent"/>
+                <field name="payment_frequency"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vue Formulaire -->
+    <record id="estate_rental_view_form" model="ir.ui.view">
+        <field name="name">estate.rental.form</field>
+        <field name="model">estate.rental</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_validate" type="object"
+                        string="Valider"
+                        invisible="state != 'draft'"
+                        class="btn-primary"/>
+                    <button name="action_start" type="object"
+                        string="Démarrer"
+                        invisible="state != 'validated'"
+                        class="btn-primary"/>
+                    <button name="action_done" type="object"
+                        string="Terminer"
+                        invisible="state != 'ongoing'"/>
+                    <button name="action_cancel" type="object"
+                        string="Annuler"
+                        invisible="state in ['ongoing', 'cancelled']"/>
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="draft,validated,ongoing"/>
+                </header>
+                <sheet>
+                    <h1>
+                        <field name="partner_id"/>
+                    </h1>
+                    <group>
+                        <group string="Informations générales">
+                            <field name="property_id"/>
+                            <field name="date_reservation"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="duration"/>
+                        </group>
+                        <group string="Informations financières">
+                            <field name="rent"/>
+                            <field name="payment_frequency"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="États des lieux">
+                            <field name="inventory"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vue Kanban -->
+    <record id="estate_rental_view_kanban" model="ir.ui.view">
+        <field name="name">estate.rental.kanban</field>
+        <field name="model">estate.rental</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="state"/>
+                <field name="rent"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <strong class="o_kanban_record_title">
+                                <field name="partner_id"/>
+                            </strong>
+                            <div>
+                                Propriété : <field name="property_id"/>
+                            </div>
+                            <div>
+                                Du <field name="date_start"/>
+                                au <field name="date_end"/>
+                            </div>
+                            <div>
+                                Loyer : <field name="rent"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Vue Calendrier -->
+    <record id="estate_rental_view_calendar" model="ir.ui.view">
+        <field name="name">estate.rental.calendar</field>
+        <field name="model">estate.rental</field>
+        <field name="arch" type="xml">
+            <calendar string="Locations"
+                date_start="date_start"
+                date_stop="date_end"
+                color="property_id"
+                mode="month">
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="rent"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- Vue Graphique -->
+    <record id="estate_rental_view_graph" model="ir.ui.view">
+        <field name="name">estate.rental.graph</field>
+        <field name="model">estate.rental</field>
+        <field name="arch" type="xml">
+            <graph string="Locations" type="bar">
+                <field name="property_id" type="row"/>
+                <field name="rent" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Vue Recherche -->
+    <record id="estate_rental_view_search" model="ir.ui.view">
+        <field name="name">estate.rental.search</field>
+        <field name="model">estate.rental</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="state"/>
+                <filter name="draft" string="Brouillon"
+                    domain="[('state', '=', 'draft')]"/>
+                <filter name="validated" string="Validée"
+                    domain="[('state', '=', 'validated')]"/>
+                <filter name="ongoing" string="En cours"
+                    domain="[('state', '=', 'ongoing')]"/>
+                <filter name="cancelled" string="Annulée"
+                    domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="my_rentals" string="Mes locations"
+                    domain="[('partner_id.user_ids', 'in', [uid])]"/>
+                <group expand="1" string="Grouper par">
+                    <filter name="group_property" string="Propriété"
+                        context="{'group_by': 'property_id'}"/>
+                    <filter name="group_state" string="Statut"
+                        context="{'group_by': 'state'}"/>
+                    <filter name="group_frequency" string="Fréquence"
+                        context="{'group_by': 'payment_frequency'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="estate_rental_action" model="ir.actions.act_window">
+        <field name="name">Locations</field>
+        <field name="res_model">estate.rental</field>
+        <field name="view_mode">list,kanban,calendar,graph,form</field>
+    </record>
+
+</odoo>

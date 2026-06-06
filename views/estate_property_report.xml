@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Action du rapport -->
+    <record id="action_report_estate_property" model="ir.actions.report">
+        <field name="name">Fiche Propriété</field>
+        <field name="model">estate.property</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">estate.report_estate_property</field>
+        <field name="report_file">estate.report_estate_property</field>
+        <field name="binding_model_id" ref="model_estate_property"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Template QWeb du rapport -->
+    <template id="report_estate_property">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="prop">
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <!-- En-tête de la fiche -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h2>
+                                    <t t-field="prop.name"/>
+                                    <small class="text-muted ms-2">
+                                        [<t t-field="prop.state"/>]
+                                    </small>
+                                </h2>
+                            </div>
+                        </div>
+
+                        <!-- Informations principales -->
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th colspan="2"
+                                                class="bg-primary text-white">
+                                                Informations générales
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Code postal</strong></td>
+                                            <td><t t-field="prop.postcode"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Disponible le</strong></td>
+                                            <td>
+                                                <t t-field="prop.date_availability"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Chambres</strong></td>
+                                            <td><t t-field="prop.bedrooms"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Surface habitable</strong></td>
+                                            <td>
+                                                <t t-field="prop.living_area"/> m²
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Surface totale</strong></td>
+                                            <td>
+                                                <t t-field="prop.total_area"/> m²
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Façades</strong></td>
+                                            <td><t t-field="prop.facades"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Garage</strong></td>
+                                            <td>
+                                                <t t-if="prop.garage">Oui</t>
+                                                <t t-else="">Non</t>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="prop.garden">
+                                            <td><strong>Jardin</strong></td>
+                                            <td>
+                                                <t t-field="prop.garden_area"/> m²
+                                                (<t t-field="prop.garden_orientation"/>)
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th colspan="2"
+                                                class="bg-primary text-white">
+                                                Informations financières
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Prix attendu</strong></td>
+                                            <td>
+                                                <t t-field="prop.expected_price"
+                                                    t-options='{"widget": "monetary",
+                                                    "display_currency":
+                                                    prop.env.company.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="prop.best_price > 0">
+                                            <td><strong>Meilleure offre</strong></td>
+                                            <td>
+                                                <t t-field="prop.best_price"
+                                                    t-options='{"widget": "monetary",
+                                                    "display_currency":
+                                                    prop.env.company.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="prop.selling_price > 0">
+                                            <td><strong>Prix de vente</strong></td>
+                                            <td>
+                                                <t t-field="prop.selling_price"
+                                                    t-options='{"widget": "monetary",
+                                                    "display_currency":
+                                                    prop.env.company.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="prop.buyer_id">
+                                            <td><strong>Acheteur</strong></td>
+                                            <td><t t-field="prop.buyer_id"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Vendeur</strong></td>
+                                            <td><t t-field="prop.user_id"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <t t-if="prop.description">
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h4>Description</h4>
+                                    <p><t t-field="prop.description"/></p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Tags -->
+                        <t t-if="prop.tag_ids">
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h4>Tags</h4>
+                                    <p>
+                                        <t t-foreach="prop.tag_ids" t-as="tag">
+                                            <span class="badge bg-primary me-1">
+                                                <t t-esc="tag.name"/>
+                                            </span>
+                                        </t>
+                                    </p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Offres -->
+                        <t t-if="prop.offer_ids">
+                            <div class="row">
+                                <div class="col-12">
+                                    <h4>Offres reçues</h4>
+                                    <table class="table table-bordered table-sm">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Acheteur</th>
+                                                <th>Prix proposé</th>
+                                                <th>Date limite</th>
+                                                <th>Statut</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="prop.offer_ids"
+                                                t-as="offer">
+                                                <tr t-attf-class="
+                                                    #{offer.status == 'accepted'
+                                                    and 'table-success' or ''}
+                                                    #{offer.status == 'refused'
+                                                    and 'table-danger' or ''}">
+                                                    <td>
+                                                        <t t-field="offer.partner_id"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-field="offer.price"
+                                                            t-options='{"widget":
+                                                            "monetary",
+                                                            "display_currency":
+                                                            prop.env.company.currency_id}'/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-field="offer.date_deadline"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="offer.status or 'En attente'"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </t>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

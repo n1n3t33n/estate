@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vue Liste -->
+    <record id="estate_property_view_list" model="ir.ui.view">
+        <field name="name">estate.property.list</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'offer_accepted'"
+                  decoration-bf="state == 'offer_accepted'"
+                  decoration-muted="state == 'sold'">
+                <field name="name"/>
+                <field name="postcode"/>
+                <field name="bedrooms"/>
+                <field name="living_area"/>
+                <field name="expected_price"/>
+                <field name="selling_price"
+                    invisible="state not in ['offer_accepted', 'sold']"/>
+                <field name="date_availability" optional="hide"/>
+                <field name="availability_state"/>
+                <field name="state" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vue Formulaire -->
+    <record id="estate_property_view_form" model="ir.ui.view">
+        <field name="name">estate.property.form</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_sold" type="object"
+                        string="Vendu"
+                        invisible="state in ['sold', 'cancelled']"/>
+                    <button name="action_cancel" type="object"
+                        string="Annuler"
+                        invisible="state in ['sold', 'cancelled']"/>
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="new,offer_received,offer_accepted,sold"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_offers" type="object"
+                            class="oe_stat_button" icon="fa-money">
+                            <field name="offer_count" widget="statinfo"
+                                string="Offres"/>
+                        </button>
+                    </div>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="postcode"/>
+                            <field name="date_availability"/>
+                            <field name="expected_price"/>
+                            <field name="selling_price"
+                                invisible="state not in ['offer_accepted', 'sold']"/>
+                            <field name="tag_ids" widget="many2many_tags"
+                                options="{'color_field': 'color'}"/>
+                            <field name="availability_state"/>
+                        </group>
+                        <group>
+                            <field name="bedrooms"/>
+                            <field name="living_area"/>
+                            <field name="facades"/>
+                            <field name="garage"/>
+                            <field name="garden"/>
+                            <field name="garden_area"
+                                invisible="not garden"/>
+                            <field name="garden_orientation"
+                                invisible="not garden"/>
+                            <field name="total_area"/>
+                            <field name="best_price"/>
+                            <field name="user_id"/>
+                            <field name="buyer_id"
+                                invisible="state not in ['offer_accepted', 'sold']"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Offres">
+                            <field name="offer_ids">
+                                <list decoration-success="status == 'accepted'"
+                                      decoration-danger="status == 'refused'">
+                                    <field name="partner_id"/>
+                                    <field name="price"/>
+                                    <field name="validity"/>
+                                    <field name="date_deadline"/>
+                                    <field name="status"/>
+                                    <button name="action_accept" type="object"
+                                        icon="fa-check" string="Accepter"
+                                        invisible="status in ['accepted', 'refused']"/>
+                                    <button name="action_refuse" type="object"
+                                        icon="fa-times" string="Refuser"
+                                        invisible="status in ['accepted', 'refused']"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Pièces">
+                            <field name="room_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="room_type_id"/>
+                                    <field name="area"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vue Recherche -->
+    <record id="estate_property_view_search" model="ir.ui.view">
+        <field name="name">estate.property.search</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="postcode"/>
+                <field name="expected_price"/>
+                <field name="bedrooms"/>
+                <filter name="available" string="Disponible"
+                    domain="[('state', 'in', ['new', 'offer_received'])]"/>
+                <filter name="free" string="Libre"
+                    domain="[('availability_state', '=', 'free')]"/>
+                <group expand="1" string="Grouper par">
+                    <filter name="postcode" string="Code postal"
+                        context="{'group_by': 'postcode'}"/>
+                    <filter name="state" string="État"
+                        context="{'group_by': 'state'}"/>
+                    <filter name="availability" string="Disponibilité"
+                        context="{'group_by': 'availability_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Vue Kanban -->
+    <record id="estate_property_view_kanban" model="ir.ui.view">
+        <field name="name">estate.property.kanban</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="false">
+                <field name="name"/>
+                <field name="state"/>
+                <field name="expected_price"/>
+                <field name="selling_price"/>
+                <field name="best_price"/>
+                <field name="tag_ids"/>
+                <field name="availability_state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <strong class="o_kanban_record_title">
+                                <field name="name"/>
+                            </strong>
+                            <div>
+                                Prix attendu :
+                                <field name="expected_price"/>
+                            </div>
+                            <div invisible="state != 'offer_received'">
+                                Meilleure offre :
+                                <field name="best_price"/>
+                            </div>
+                            <div invisible="state != 'offer_accepted'">
+                                Prix de vente :
+                                <field name="selling_price"/>
+                            </div>
+                            <div>
+                                Disponibilité :
+                                <field name="availability_state"/>
+                            </div>
+                            <field name="tag_ids" widget="many2many_tags"
+                                options="{'color_field': 'color'}"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Action Propriétés -->
+    <record id="estate_property_action" model="ir.actions.act_window">
+        <field name="name">Propriétés</field>
+        <field name="res_model">estate.property</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_available': 1}</field>
+    </record>
+
+    <!-- Action Locataires définie ICI avant les menus -->
+    <record id="estate_tenants_action" model="ir.actions.act_window">
+        <field name="name">Locataires</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('rental_ids', '!=', False)]</field>
+        <field name="context">{'default_customer_rank': 1}</field>
+    </record>
+
+    <!-- ═══ MENUS ═══ -->
+    <menuitem id="estate_menu_root" name="Immobilier" sequence="10"/>
+
+    <menuitem id="estate_menu_properties" name="Propriétés"
+        parent="estate_menu_root"
+        action="estate_property_action"
+        sequence="10"/>
+
+    <menuitem id="estate_menu_rentals" name="Locations"
+        parent="estate_menu_root"
+        action="estate_rental_action"
+        sequence="20"/>
+
+    <menuitem id="estate_menu_tenants" name="Locataires"
+        parent="estate_menu_root"
+        action="estate_tenants_action"
+        sequence="30"/>
+
+    <menuitem id="estate_menu_interventions" name="Interventions"
+        parent="estate_menu_root"
+        action="estate_intervention_action"
+        sequence="40"/>
+
+    <menuitem id="estate_menu_rooms" name="Pièces"
+        parent="estate_menu_root"
+        action="estate_room_action"
+        sequence="50"/>
+
+    <menuitem id="estate_menu_room_types" name="Types de pièces"
+        parent="estate_menu_root"
+        action="estate_room_type_action"
+        sequence="60"/>
+
+</odoo>
